@@ -69,8 +69,8 @@ const projects = [
     number: '03',
     category: 'Educational platform · StriversHere',
     title: 'Online Educational Platform',
-    githubUrl: '',
-    demoUrl: '',
+    githubUrl: 'https://github.com/Anupoju-Suma/Portfolio',
+    demoUrl: 'https://strivershere.vercel.app?_vercel_share=4dfnRKayPiFAM59jmI44C530r7JhnMCU',
     platform: 'Vercel',
     image: publicAsset('project-strivershere.svg'),
     imageAlt: 'Warm-toned preview illustration of an online learning platform',
@@ -296,12 +296,11 @@ function App() {
                       {project.githubUrl && (
                         <a className="project-link project-link-primary" href={project.githubUrl} target="_blank" rel="noreferrer">GitHub <ArrowIcon /></a>
                       )}
-                      {project.demoUrl ? (
-                        <a className="project-link" href={project.demoUrl} target="_blank" rel="noreferrer">Live demo <ArrowIcon /></a>
-                      ) : project.platform ? (
+                      {project.demoUrl && (
+                        <a className="project-link" href={project.demoUrl} target="_blank" rel="noreferrer">{project.platform || 'Live demo'} <ArrowIcon /></a>
+                      )}
+                      {!project.demoUrl && project.platform && (
                         <span className="project-link project-link-pending" aria-label={`${project.platform} deployment URL not supplied`}>{project.platform} project</span>
-                      ) : (
-                        <span className="project-link project-link-pending" aria-label="No public demo is available">No live demo</span>
                       )}
                     </div>
                   </div>
@@ -331,13 +330,13 @@ function App() {
           </div>
           <div className="github-stats">
             <img
-              src="https://github-readme-stats.vercel.app/api?username=Anupojusuma&show_icons=true&hide_border=true&title_color=231b16&icon_color=8c6a4a&text_color=4b342a&bg_color=f2efe9"
-              alt="GitHub account statistics for Suma Anupoju"
+              src={publicAsset('github-overview.svg')}
+              alt="GitHub profile snapshot: 4 public repositories, 3 stars, and 1 follower"
               loading="lazy"
             />
             <img
-              src="https://github-readme-stats.vercel.app/api/top-langs/?username=Anupojusuma&layout=compact&hide_border=true&title_color=231b16&text_color=4b342a&bg_color=f2efe9"
-              alt="Most used programming languages on GitHub"
+              src={publicAsset('github-languages.svg')}
+              alt="Most used languages in public repositories: Jupyter Notebook 87 percent, Python 13 percent"
               loading="lazy"
             />
           </div>
@@ -360,6 +359,8 @@ function App() {
               <p className="eyebrow">05 / Contact</p>
               <h2>Let&apos;s make<br />something matter.</h2>
               <p className="contact-intro">Open to entry-level opportunities, thoughtful collaborations, and conversations about building useful products.</p>
+            </div>
+            <div className="contact-info">
               <a className="contact-email" href={`mailto:${profile.email}`}>{profile.email} <ArrowIcon /></a>
               <div className="contact-details">
                 <a href={`tel:${profile.phone.replace(/[^\d+]/g, '')}`}>{profile.phone}</a>
@@ -371,29 +372,13 @@ function App() {
                 <a href={profile.leetcode} target="_blank" rel="noreferrer">LeetCode <ArrowIcon /></a>
               </div>
             </div>
-            <form className="contact-form" onSubmit={handleContactSubmit}>
-              <label>
-                Your name
-                <input type="text" name="name" autoComplete="name" placeholder="Jane Smith" required />
-              </label>
-              <label>
-                Email address
-                <input type="email" name="email" autoComplete="email" placeholder="jane@example.com" required />
-              </label>
-              <label>
-                Message
-                <textarea name="message" rows="4" placeholder="Tell me a little about what you have in mind..." required />
-              </label>
-              <button className="button button-dark" type="submit">Prepare message <ArrowIcon /></button>
-              <p className="form-note" aria-live="polite">{formStatus || 'This opens your email app; no message is stored on this website.'}</p>
-            </form>
           </div>
         </section>
       </main>
 
       <footer className="site-footer section-shell">
-        <a className="wordmark" href="#home">Suma<span>.</span></a>
-        <span>Designed and built with care · 2026</span>
+        <a className="wordmark" href="#home">Anupoju Suma<span>.</span></a>
+        
         <a href="#home">Back to top ↑</a>
       </footer>
     </>

@@ -20,6 +20,12 @@
   --line-dark: #8c6a4a;
   --sans: 'DM Sans', 'Segoe UI', sans-serif;
   --display: 'Manrope', 'Segoe UI', sans-serif;
+  --type-caption: 0.75rem;
+  --type-ui: 0.875rem;
+  --type-body: 1rem;
+  --type-lead: 1.125rem;
+  --type-subheading: 1.25rem;
+  --type-title: 1.5rem;
 
   font-optical-sizing: auto;
   font-weight: 400;
@@ -38,6 +44,7 @@ html {
 body {
   min-width: 320px;
   margin: 0;
+  font-size: var(--type-body);
 }
 
 button,
