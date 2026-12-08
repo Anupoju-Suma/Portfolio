@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './App.css'
 
 const publicAsset = (path) => `${import.meta.env.BASE_URL}${path}`
@@ -8,7 +8,7 @@ const profile = {
   email: 'anupsuma818@gmail.com',
   phone: '+91 63022 80499',
   location: 'Hyderabad, Telangana, India',
-  github: 'https://github.com/Anupojusuma',
+  github: 'https://github.com/Anupoju-Suma',
   linkedin: 'https://www.linkedin.com/in/anupoju-suma-040771320',
   leetcode: 'https://leetcode.com/u/Anup_Suma/',
   photo: publicAsset('profile-suma.webp'),
@@ -45,7 +45,7 @@ const projects = [
     number: '01',
     category: 'Predictive analytics',
     title: 'Customer Churn Risk Scoring System',
-    githubUrl: 'https://github.com/Anupojusuma/Customer-Churn-Risk-Scoring-System',
+    githubUrl: 'https://github.com/Anupoju-Suma/Customer-Churn-Risk-Scoring-System',
     demoUrl: '',
     image: publicAsset('project-churn.svg'),
     imageAlt: 'Illustrated customer analytics dashboard with churn risk scores',
@@ -57,7 +57,7 @@ const projects = [
     number: '02',
     category: 'Digital image forensics',
     title: 'Image Authenticity Detector',
-    githubUrl: 'https://github.com/Anupojusuma/Image_Authenticity_Detector',
+    githubUrl: 'https://github.com/Anupoju-Suma/Image_Authenticity_Detector',
     demoUrl: '',
     image: publicAsset('project-forensics.svg'),
     imageAlt: 'Illustrated image forensics workspace showing analysis signals',
@@ -117,6 +117,82 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [showAllProjects, setShowAllProjects] = useState(false)
   const [formStatus, setFormStatus] = useState('')
+  const [githubStats, setGithubStats] = useState(null)
+  const [githubStatsStatus, setGithubStatsStatus] = useState('loading')
+  const [githubStatsReload, setGithubStatsReload] = useState(0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const apiUrl = 'https://api.github.com/users/Anupoju-Suma'
+
+    const loadGitHubStats = async () => {
+      try {
+        const requestOptions = {
+          headers: { Accept: 'application/vnd.github+json' },
+          cache: 'no-store',
+          signal: controller.signal,
+        }
+        const [userResponse, repositoriesResponse] = await Promise.all([
+          fetch(apiUrl, requestOptions),
+          fetch(`${apiUrl}/repos?per_page=100`, requestOptions),
+        ])
+
+        if (!userResponse.ok) {
+          throw new Error(`GitHub profile request failed (${userResponse.status}).`)
+        }
+        if (!repositoriesResponse.ok) {
+          throw new Error(`GitHub repositories request failed (${repositoriesResponse.status}).`)
+        }
+
+        const [user, repositories] = await Promise.all([
+          userResponse.json(),
+          repositoriesResponse.json(),
+        ])
+        if (
+          typeof user.public_repos !== 'number'
+          || typeof user.followers !== 'number'
+          || !Array.isArray(repositories)
+        ) {
+          throw new Error('GitHub returned unexpected profile data.')
+        }
+
+        const ownedRepositories = repositories.filter((repository) => !repository.fork)
+        const languageCounts = ownedRepositories.reduce((counts, repository) => {
+          if (repository.language) {
+            counts[repository.language] = (counts[repository.language] ?? 0) + 1
+          }
+          return counts
+        }, {})
+        const languageTotal = Object.values(languageCounts).reduce((total, count) => total + count, 0)
+        const languages = Object.entries(languageCounts)
+          .map(([name, count]) => ({
+            name,
+            count,
+            percentage: Math.round((count / languageTotal) * 100),
+          }))
+          .sort((first, second) => second.count - first.count || first.name.localeCompare(second.name))
+
+        if (controller.signal.aborted) return
+
+        setGithubStats({
+          publicRepositories: user.public_repos,
+          stars: ownedRepositories.reduce((total, repository) => total + repository.stargazers_count, 0),
+          followers: user.followers,
+          languages,
+        })
+        setGithubStatsStatus('success')
+      } catch (error) {
+        if (controller.signal.aborted) return
+
+        console.error('Unable to load GitHub profile stats.', error)
+        setGithubStatsStatus('error')
+      }
+    }
+
+    loadGitHubStats()
+
+    return () => controller.abort()
+  }, [githubStatsReload])
 
   const closeMenu = () => setMenuOpen(false)
 
@@ -328,17 +404,67 @@ function App() {
             </div>
             <a className="text-link" href={profile.github} target="_blank" rel="noreferrer">Visit GitHub <ArrowIcon /></a>
           </div>
-          <div className="github-stats">
-            <img
-              src={publicAsset('github-overview.svg')}
-              alt="GitHub profile snapshot: 4 public repositories, 3 stars, and 1 follower"
-              loading="lazy"
-            />
-            <img
-              src={publicAsset('github-languages.svg')}
-              alt="Most used languages in public repositories: Jupyter Notebook 87 percent, Python 13 percent"
-              loading="lazy"
-            />
+          <div className="github-stats" aria-live="polite">
+            {githubStatsStatus === 'loading' && (
+              <p className="github-stats-message" role="status">Loading live GitHub stats…</p>
+            )}
+            {githubStatsStatus === 'error' && (
+              <div className="github-stats-message" role="alert">
+                <p>Live GitHub stats are unavailable right now.</p>
+                <button
+                  className="github-stats-retry"
+                  type="button"
+                  onClick={() => {
+                    setGithubStatsStatus('loading')
+                    setGithubStatsReload((reload) => reload + 1)
+                  }}
+                >
+                  Try again
+                </button>
+              </div>
+            )}
+            {githubStatsStatus === 'success' && githubStats && (
+              <>
+                <div className="github-stats-card">
+                  <div className="github-stats-heading">
+                    <h3>Profile overview</h3>
+                    <span>Live from GitHub</span>
+                  </div>
+                  <div className="github-metrics">
+                    <div><strong>{githubStats.publicRepositories}</strong><span>Public repositories</span></div>
+                    <div><strong>{githubStats.stars}</strong><span>Stars on owned repositories</span></div>
+                    <div><strong>{githubStats.followers}</strong><span>Followers</span></div>
+                  </div>
+                </div>
+                <div className="github-stats-card github-languages">
+                  <div className="github-stats-heading">
+                    <h3>Primary languages</h3>
+                    <span>By repository</span>
+                  </div>
+                  {githubStats.languages.length > 0 ? (
+                    <ul className="github-language-list">
+                      {githubStats.languages.map((language) => (
+                        <li key={language.name}>
+                          <span className="github-language-name">{language.name}</span>
+                          <span
+                            className="github-language-track"
+                            role="img"
+                            aria-label={`${language.percentage}% of repositories`}
+                          >
+                            <span style={{ width: `${language.percentage}%` }} />
+                          </span>
+                          <span className="github-language-count">
+                            {language.count} {language.count === 1 ? 'repository' : 'repositories'}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="github-language-empty">No language data in public repositories.</p>
+                  )}
+                </div>
+              </>
+            )}
           </div>
           <div className="calendar-panel">
             <div className="calendar-heading"><h3>Contribution calendar</h3><span>Recent GitHub activity</span></div>

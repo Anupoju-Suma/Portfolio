@@ -8,6 +8,7 @@ A responsive personal portfolio built with React and Vite. It showcases an intro
 - Introduction and profile
 - Education and skills
 - Project showcase
+- Live GitHub profile stats and contribution calendar
 - Contact section
 
 ## Getting started
